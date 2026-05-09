@@ -9,6 +9,12 @@ interface AuthContextType {
   getUsers: () => User[];
   deleteUser: (id: string) => void;
   updatePassword: (userId: string, newPassword: string) => boolean;
+
+  updateUser: (
+    userId: string,
+    name: string,
+    password: string
+  ) => boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -183,6 +189,52 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return true;
   };
 
+  const updateUser = (
+    userId: string,
+    name: string,
+    password: string
+  ): boolean => {
+
+    const users = JSON.parse(
+      localStorage.getItem('eximq_users') || '[]'
+    );
+
+    const idx = users.findIndex(
+      (u: User) => u.id === userId
+    );
+
+    if (idx === -1) return false;
+
+    users[idx].name = name;
+    users[idx].password = password;
+
+    localStorage.setItem(
+      'eximq_users',
+      JSON.stringify(users)
+    );
+
+    if (
+      currentUser &&
+      currentUser.id === userId
+    ) {
+
+      const updated = {
+        ...currentUser,
+        name,
+        password
+      };
+
+      setCurrentUser(updated);
+
+      localStorage.setItem(
+        'eximq_user',
+        JSON.stringify(updated)
+      );
+    }
+
+    return true;
+  };
+
   if (loading) {
     return null;
   }
@@ -196,7 +248,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         register,
         getUsers,
         deleteUser,
-        updatePassword
+        updatePassword,
+        updateUser
       }}
     >
       {children}
