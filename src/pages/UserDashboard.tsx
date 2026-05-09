@@ -10,9 +10,9 @@ import {
 import type { Booking } from '../types';
 
 const TIME_SLOTS = [
-  '08:00','08:30','09:00','09:30','10:00','10:30',
-  '11:00','11:30','12:00','12:30','13:00','13:30',
-  '14:00','14:30','15:00','15:30','16:00','16:30',
+  '08:30','09:00','09:30','10:00','10:30',
+  '11:00','11:30','12:00','12:30','01:00','01:30',
+  
 ];
 
 export default function UserDashboard() {
@@ -75,7 +75,7 @@ export default function UserDashboard() {
     e.preventDefault();
     setError('');
     if (!examDate) { setError('اختر تاريخ الامتحان'); return; }
-    if (!time) { setError('اختر الوقت'); return; }
+    if (!time) { setError('وقت رفع الامتحان '); return; }
     setStep('calendar');
   };
 
