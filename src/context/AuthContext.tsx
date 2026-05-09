@@ -9,6 +9,12 @@ interface AuthContextType {
   getUsers: () => User[];
   deleteUser: (id: string) => void;
   updatePassword: (userId: string, newPassword: string) => boolean;
+
+  updateUser: (
+    userId: string,
+    name: string,
+    password: string
+  ) => boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -40,6 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const users = JSON.parse(localStorage.getItem('eximq_users') || '[]');
 
     if (!users.find((u: User) => u.id === 'admin-1')) {
+
       localStorage.setItem(
         'eximq_users',
         JSON.stringify([ADMIN_USER])
@@ -183,6 +190,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return true;
   };
 
+  const updateUser = (
+    userId: string,
+    name: string,
+    password: string
+  ): boolean => {
+
+    const users = JSON.parse(
+      localStorage.getItem('eximq_users') || '[]'
+    );
+
+    const idx = users.findIndex(
+      (u: User) => u.id === userId
+    );
+
+    if (idx === -1) return false;
+
+    users[idx].name = name;
+    users[idx].password = password;
+
+    localStorage.setItem(
+      'eximq_users',
+      JSON.stringify(users)
+    );
+
+    return true;
+  };
+
   if (loading) {
     return null;
   }
@@ -196,7 +230,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         register,
         getUsers,
         deleteUser,
-        updatePassword
+        updatePassword,
+        updateUser
       }}
     >
       {children}
@@ -209,6 +244,7 @@ export function useAuth() {
   const context = useContext(AuthContext);
 
   if (!context) {
+
     throw new Error(
       'useAuth must be used within AuthProvider'
     );
