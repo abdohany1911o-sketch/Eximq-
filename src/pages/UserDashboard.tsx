@@ -75,7 +75,7 @@ export default function UserDashboard() {
     e.preventDefault();
     setError('');
     if (!examDate) { setError('اختر تاريخ الامتحان'); return; }
-    if (!time) { setError('وقت رفع الامتحان '); return; }
+    if (!time) { setError('اختر وقت رفع الامتحان'); return; }
     setStep('calendar');
   };
 
@@ -264,12 +264,26 @@ export default function UserDashboard() {
                   <input type="date" value={examDate} onChange={(e) => setExamDate(e.target.value)} min={new Date().toISOString().split('T')[0]} className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all" />
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">الوقت</label>
-                  <select value={time} onChange={(e) => setTime(e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all appearance-none">
-                    <option value="">اختر الوقت</option>
-                    {TIME_SLOTS.map(s => <option key={s} value={s}>{s}</option>)}
-                  </select>
-                </div>
+  <label className="block text-sm font-semibold text-gray-700 mb-2">
+    وقت رفع الامتحان
+  </label>
+
+  <select
+    value={time}
+    onChange={(e) => setTime(e.target.value)}
+    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all appearance-none"
+  >
+    <option value="">
+      اختر وقت رفع الامتحان
+    </option>
+
+    {TIME_SLOTS.map((s) => (
+      <option key={s} value={s}>
+        {s}
+      </option>
+    ))}
+  </select>
+</div>
                 <div className="bg-blue-50 rounded-xl p-4 border border-blue-100">
                   <p className="text-sm text-blue-800"><span className="font-semibold">الاسم:</span> {currentUser?.name}</p>
                   <p className="text-sm text-blue-800"><span className="font-semibold">الكلية:</span> {currentUser?.college}</p>
