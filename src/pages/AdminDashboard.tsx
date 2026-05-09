@@ -30,7 +30,7 @@ export default function AdminDashboard({ onCreateUser }: AdminDashboardProps) {
 
   const navigate = useNavigate();
 
-  const [tab, setTab] = useState<'bookings' | 'users'>('bookings');
+  const [tab, setTab] = useState<'bookings' | 'users' | 'admins'>('bookings');
   const [search, setSearch] = useState('');
   const [filterDate, setFilterDate] = useState('');
   const [counts, setCounts] = useState<Record<string, number>>({});
@@ -44,6 +44,7 @@ export default function AdminDashboard({ onCreateUser }: AdminDashboardProps) {
   }, [bookings, getBookingCounts]);
 
   const users = getUsers().filter((u: User) => u.role === 'user');
+  const admins = getUsers().filter((u: User) => u.role === 'admin');
 
   const filteredBookings = bookings.filter((b: Booking) => {
     const matchDate = filterDate ? b.bookingDate === filterDate : true;
@@ -232,6 +233,16 @@ export default function AdminDashboard({ onCreateUser }: AdminDashboardProps) {
           >
             المستخدمين
           </button>
+          <button
+  onClick={() => setTab('admins')}
+  className={`flex-1 py-3 rounded-xl font-semibold text-sm transition-all ${
+    tab === 'admins'
+      ? 'bg-blue-600 text-white shadow-md'
+      : 'bg-white text-gray-600 hover:bg-gray-50'
+  }`}
+>
+  المديرين
+</button>
 
           <button
             onClick={onCreateUser}
@@ -438,6 +449,133 @@ export default function AdminDashboard({ onCreateUser }: AdminDashboardProps) {
 
         </tbody>
       </table>
+    </div>
+  </div>
+)}
+{/* Admins */}
+{tab === 'admins' && (
+  <div className="bg-white rounded-xl shadow-md overflow-hidden">
+    <div className="overflow-x-auto">
+
+      <table className="w-full">
+
+        <thead>
+          <tr className="border-b border-gray-100">
+
+            <th className="text-right text-gray-500 font-medium py-3 px-4 text-sm">
+              الاسم
+            </th>
+
+            <th className="text-right text-gray-500 font-medium py-3 px-4 text-sm">
+              البريد
+            </th>
+
+            <th className="text-right text-gray-500 font-medium py-3 px-4 text-sm">
+              الكلية
+            </th>
+
+            <th className="text-right text-gray-500 font-medium py-3 px-4 text-sm">
+              الإجراءات
+            </th>
+
+          </tr>
+        </thead>
+
+        <tbody>
+
+          {admins.length === 0 ? (
+
+            <tr>
+              <td
+                colSpan={4}
+                className="text-center text-gray-400 py-12"
+              >
+                لا يوجد مديرين
+              </td>
+            </tr>
+
+          ) : admins.map((admin: User) => (
+
+            <tr
+              key={admin.id}
+              className="border-b border-gray-50 hover:bg-gray-50 transition-colors"
+            >
+
+              <td className="py-3 px-4">
+
+                <div className="flex items-center gap-2">
+
+                  <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center">
+
+                    <span className="text-purple-600 font-medium text-xs">
+                      {admin.name.charAt(0)}
+                    </span>
+
+                  </div>
+
+                  <span className="text-gray-800 font-medium text-sm">
+                    {admin.name}
+                  </span>
+
+                </div>
+
+              </td>
+
+              <td className="py-3 px-4 text-gray-600 text-sm">
+                {admin.email}
+              </td>
+
+              <td className="py-3 px-4">
+
+                <span className="inline-flex items-center gap-1 bg-purple-50 text-purple-700 px-2 py-1 rounded-lg text-xs">
+
+                  <GraduationCap className="w-3 h-3" />
+
+                  {admin.college}
+
+                </span>
+
+              </td>
+
+              <td className="py-3 px-4">
+
+                <div className="flex items-center gap-2">
+
+                  <button
+                    onClick={() => {
+                      setEditingUser(admin);
+                      setEditName(admin.name);
+                      setEditPassword(admin.password);
+                    }}
+                    className="px-3 py-1 bg-blue-100 text-blue-700 rounded-lg text-xs hover:bg-blue-200 transition-colors"
+                  >
+                    تعديل
+                  </button>
+
+                  {admin.id !== 'admin-1' && (
+                    <button
+                      onClick={() => {
+                        if(confirm('حذف المدير؟')) {
+                          deleteUser(admin.id);
+                        }
+                      }}
+                      className="p-1.5 hover:bg-red-100 rounded-lg text-red-500 transition-colors"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
+
+                </div>
+
+              </td>
+
+            </tr>
+
+          ))}
+
+        </tbody>
+      </table>
+
     </div>
   </div>
 )}
